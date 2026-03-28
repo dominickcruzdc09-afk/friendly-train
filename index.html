@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pokedex</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070b14;
+      --panel: #0f172a;
+      --accent: #d90429;
+      --soft: #f5f5f5;
+      --muted: #8a98b8;
+      --border: rgba(255, 255, 255, 0.1);
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, system-ui, sans-serif;
+      background: radial-gradient(circle at top, rgba(217, 4, 41, 0.18), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(255, 255, 255, 0.06), transparent 20%),
+        linear-gradient(180deg, #04070d 0%, #0b1122 100%);
+      color: var(--soft);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: min(520px, 100%);
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.98), rgba(10, 16, 30, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 24px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      background: rgba(15, 23, 42, 0.96);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      color: #fff;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 999px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-link.active,
+    .nav-link:hover {
+      color: #fff;
+      background: rgba(217, 4, 41, 0.16);
+    }
+
+    .page-container {
+      flex: 1;
+      width: 100%;
+      max-width: 640px;
+      display: grid;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    .page {
+      display: none;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      position: absolute;
+      inset: 0;
+      padding: 0 0 24px;
+    }
+
+    .page.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .page-header {
+      margin-bottom: 18px;
+      color: var(--soft);
+    }
+
+    .page-header h2 {
+      margin: 0;
+      font-size: 1.7rem;
+    }
+
+    .page-header p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .detail-page {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      padding-top: 0;
+    }
+
+    .detail-card {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.98), rgba(10, 16, 30, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 28px;
+      padding: 28px;
+      display: grid;
+      gap: 24px;
+    }
+
+    .detail-header {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .detail-sprite {
+      width: 180px;
+      height: 180px;
+      object-fit: contain;
+      border-radius: 26px;
+      background: rgba(255,255,255,0.08);
+      padding: 18px;
+    }
+
+    .detail-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .detail-grid h3,
+    .detail-card h3 {
+      margin: 0 0 8px;
+      color: #fff;
+    }
+
+    .detail-grid ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--soft);
+    }
+
+    .detail-grid p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .site-footer {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 18px 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .site-footer a {
+      color: var(--soft);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .empty-text {
+      color: var(--muted);
+      padding: 24px;
+      text-align: center;
+    }
+
+    .card-row {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .stat-list p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .pokemon-sprite {
+      border-radius: 22px;
+      background: rgba(255,255,255,0.08);
+      padding: 14px;
+    }
+
+    .detail-page .button.primary {
+      width: fit-content;
+    }
+
+    .page.active .fade-in {
+      animation: fadeIn 0.35s ease both;
+    }
+
+    .favorite-grid-card {
+      border-radius: 24px;
+      background: rgba(15, 23, 42, 0.95);
+      padding: 18px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .favorite-types {
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    @media (max-width: 620px) {
+      .topbar {
+        padding: 16px;
+      }
+      .page-container {
+        max-width: 100%;
+      }
+      .detail-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .detail-sprite {
+        width: 140px;
+        height: 140px;
+      }
+    }
+
+    .header {
+      display: grid;
+      gap: 16px;
+      text-align: center;
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+
+    .search-panel {
+      display: grid;
+      gap: 16px;
+    }
+
+    .history-panel {
+      display: grid;
+      gap: 12px;
+      padding: 0 2px;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .history-label {
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .history-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chip {
+      appearance: none;
+      border: none;
+      background: rgba(217, 4, 41, 0.14);
+      color: #fff;
+      border-radius: 999px;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .chip:hover {
+      background: rgba(217, 4, 41, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .input-group {
+      display: grid;
+      gap: 12px;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 18px 18px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--soft);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .text-input:focus {
+      border-color: rgba(217, 4, 41, 0.9);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .button {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      border-radius: 16px;
+      padding: 16px 26px;
+      font-size: 1rem;
+      font-weight: 700;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .button.primary {
+      background: linear-gradient(135deg, #d90429 0%, #ff4d6d 100%);
+      color: #fff;
+      box-shadow: 0 18px 30px rgba(217, 4, 41, 0.28);
+    }
+
+    .button.primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 24px 40px rgba(217, 4, 41, 0.35);
+    }
+
+    .button.secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .button.secondary:hover {
+      background: rgba(255, 255, 255, 0.14);
+      transform: translateY(-1px);
+    }
+
+    .type-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-right: 8px;
+      margin-top: 6px;
+    }
+
+    .type-normal { background: #a8a77a; }
+    .type-fire { background: #ee8130; }
+    .type-water { background: #6390f0; }
+    .type-electric { background: #f7d02c; color: #222; }
+    .type-grass { background: #7ac74c; color: #222; }
+    .type-ice { background: #96d9d6; color: #222; }
+    .type-fighting { background: #c22e28; }
+    .type-poison { background: #a33ea1; }
+    .type-ground { background: #e2bf65; color: #222; }
+    .type-flying { background: #a98ff3; color: #222; }
+    .type-psychic { background: #f95587; }
+    .type-bug { background: #a6b91a; color: #222; }
+    .type-rock { background: #b6a136; color: #222; }
+    .type-ghost { background: #735797; }
+    .type-dragon { background: #6f35fc; }
+    .type-dark { background: #705746; }
+    .type-steel { background: #b7b7ce; color: #222; }
+    .type-fairy { background: #d685ad; }
+
+    .text-input::placeholder {
+      color: rgba(255, 255, 255, 0.55);
+      opacity: 1;
+      animation: blinkPlaceholder 1.6s steps(1, end) infinite;
+    }
+
+    @keyframes blinkPlaceholder {
+      0%, 45% {
+        opacity: 1;
+      }
+      50%, 100% {
+        opacity: 0.35;
+      }
+    }
+
+    .results {
+      min-height: 180px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 24px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .results.empty {
+      place-items: center;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .result-card {
+      padding: 20px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: grid;
+      gap: 12px;
+    }
+
+    .result-card h2 {
+      margin: 0;
+      font-size: 1.4rem;
+      color: #fff;
+    }
+
+    .result-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(217, 4, 41, 0.15);
+      color: #ffccd5;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .favorite-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffccd5;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .favorite-btn:hover {
+      background: rgba(217, 4, 41, 0.18);
+      border-color: rgba(217, 4, 41, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .favorites-section {
+      display: grid;
+      gap: 12px;
+      padding: 0 2px;
+    }
+
+    .favorite-card {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 18px;
+      padding: 12px 14px;
+      min-width: 0;
+    }
+
+    .favorite-card img {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .favorite-title {
+      color: #fff;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .remove-favorite {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #ff8fa3;
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 6px;
+      margin-left: auto;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.35s ease both;
+    }
+
+    .loading-state {
+      display: grid;
+      place-items: center;
+      gap: 16px;
+      min-height: 180px;
+      color: var(--muted);
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 255, 255, 0.16);
+      border-top-color: #ff4d6d;
+      animation: spin 0.8s linear infinite;
+    }
+
+    .shake {
+      animation: shake 0.35s ease;
+      border-color: #ff6b82;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-5px); }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 420px) {
+      .card {
+        padding: 24px;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+
+      .button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <nav class="topbar">
+      <div class="brand">Pokedex</div>
+      <div class="nav-links" role="navigation" aria-label="Primary">
+        <a href="#home" class="nav-link" data-route="home">Home</a>
+        <a href="#favorites" class="nav-link" data-route="favorites">Favorites</a>
+        <a href="#about" class="nav-link" data-route="about">About</a>
+      </div>
+    </nav>
+
+    <main class="page-container">
+      <section id="homePage" class="page active">
+        <div class="card">
+          <section class="header">
+            <h1 class="title">🔴 Pokedex</h1>
+            <p class="subtitle">Search for any Pokémon by name and preview its details in a modern Pokédex-style interface.</p>
+          </section>
+
+          <section class="search-panel">
+            <div class="input-group">
+              <label for="pokemonName" class="sr-only">Pokemon name</label>
+              <input id="pokemonName" class="text-input" type="text" placeholder="Enter Pokémon name..." autocomplete="off" />
+            </div>
+            <div class="actions">
+              <button id="searchBtn" class="button primary" type="button">Search</button>
+              <button id="randomBtn" class="button secondary" type="button">Random</button>
+            </div>
+          </section>
+
+          <section class="history-panel" id="historyPanel" hidden>
+            <div class="history-header">
+              <span class="history-label">Recent searches</span>
+            </div>
+            <div id="historyChips" class="history-chips"></div>
+          </section>
+
+          <section id="results" class="results empty">
+            <div>
+              <p>Results will appear here once you search for a Pokémon.</p>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="favoritesPage" class="page">
+        <div class="page-header">
+          <h2>Favorites</h2>
+          <p>Saved Pokémon stay here. Tap a card to view details or remove it with the X button.</p>
+        </div>
+        <div id="favoritesGrid" class="favorites-grid"></div>
+      </section>
+
+      <section id="aboutPage" class="page">
+        <div class="page-header">
+          <h2>About this app</h2>
+          <p>This Pokédex is a client-side single-page app built with vanilla HTML, CSS, and JavaScript. It uses the official <a href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">PokéAPI</a> for Pokémon data.</p>
+          <p>Features include search, history, favorites, and a detail page for each Pokémon without reloading the page.</p>
+        </div>
+      </section>
+
+      <section id="detailPage" class="page detail-page">
+        <button id="detailBack" class="button primary">← Back</button>
+        <div id="detailContent" class="detail-content"></div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      Built with PokéAPI · Search, favorite, and explore Pokémon without reloading the page.
+    </footer>
+  </div>
+
+  <script>
+    const input = document.getElementById('pokemonName');
+    const searchBtn = document.getElementById('searchBtn');
+    const randomBtn = document.getElementById('randomBtn');
+    const results = document.getElementById('results');
+    const historyPanel = document.getElementById('historyPanel');
+    const historyChips = document.getElementById('historyChips');
+    const favoritesGrid = document.getElementById('favoritesGrid');
+    const detailContent = document.getElementById('detailContent');
+    const detailBack = document.getElementById('detailBack');
+    const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+    const pages = {
+      home: document.getElementById('homePage'),
+      favorites: document.getElementById('favoritesPage'),
+      about: document.getElementById('aboutPage'),
+      detail: document.getElementById('detailPage'),
+    };
+
+    const searchHistory = [];
+    const favoritesKey = 'pokedexFavorites';
+    let favorites = loadFavorites();
+
+    function loadFavorites() {
+      try {
+        const stored = localStorage.getItem(favoritesKey);
+        return stored ? JSON.parse(stored) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveFavorites() {
+      localStorage.setItem(favoritesKey, JSON.stringify(favorites));
+    }
+
+    function capitalize(value) {
+      if (!value) return '';
+      return `${value[0].toUpperCase()}${value.slice(1).toLowerCase()}`;
+    }
+
+    function isFavorite(name) {
+      return favorites.some(favorite => favorite.name.toLowerCase() === name.toLowerCase());
+    }
+
+    function renderHistory() {
+      if (!searchHistory.length) {
+        historyPanel.hidden = true;
+        return;
+      }
+      historyPanel.hidden = false;
+      historyChips.innerHTML = searchHistory
+        .map(name => `<button type="button" class="chip" data-name="${name}">${capitalize(name)}</button>`)
+        .join('');
+    }
+
+    function addToHistory(name) {
+      const normalized = name.trim().toLowerCase();
+      if (!normalized) return;
+      const existingIndex = searchHistory.indexOf(normalized);
+      if (existingIndex !== -1) {
+        searchHistory.splice(existingIndex, 1);
+      }
+      searchHistory.unshift(normalized);
+      if (searchHistory.length > 5) searchHistory.pop();
+      renderHistory();
+    }
+
+    function renderFavorites() {
+      if (!favorites.length) {
+        favoritesGrid.innerHTML = '<p class="empty-text">No favorites yet. Save a Pokémon from the Home screen.</p>';
+        return;
+      }
+      favoritesGrid.innerHTML = favorites
+        .map(favorite => `
+          <article class="favorite-grid-card pokemon-card" data-name="${favorite.name}">
+            <img src="${favorite.image}" alt="${favorite.name} sprite" width="88" height="88" />
+            <div>
+              <div class="favorite-title">${favorite.name}</div>
+              <div class="favorite-types">${favorite.types}</div>
+            </div>
+            <button type="button" class="remove-favorite" data-name="${favorite.name}" aria-label="Remove ${favorite.name} from favorites">×</button>
+          </article>
+        `)
+        .join('');
+    }
+
+    function toggleFavorite({ name, image, types }) {
+      const normalizedName = name.toLowerCase();
+      const existingIndex = favorites.findIndex(favorite => favorite.name.toLowerCase() === normalizedName);
+      if (existingIndex !== -1) {
+        favorites.splice(existingIndex, 1);
+      } else {
+        favorites.unshift({ name: capitalize(name), image, types });
+      }
+      saveFavorites();
+      renderFavorites();
+    }
+
+    function updateFavoriteButton(name) {
+      const button = results.querySelector('button.favorite-btn');
+      if (!button) return;
+      const active = isFavorite(name);
+      button.textContent = active ? '★' : '☆';
+      button.setAttribute('aria-label', active ? `Remove ${name} from favorites` : `Add ${name} to favorites`);
+    }
+
+    function showMessage(message, isError = false) {
+      results.className = 'results empty';
+      results.innerHTML = `
+        <div>
+          <p style="color: ${isError ? '#ffb3c1' : 'var(--muted)'}">${message}</p>
+        </div>
+      `;
+    }
+
+    function showLoading() {
+      results.className = 'results empty';
+      results.innerHTML = `
+        <div class="loading-state">
+          <div class="spinner" aria-hidden="true"></div>
+          <p>Loading Pokémon...</p>
+        </div>
+      `;
+    }
+
+    function renderPokemon(data) {
+      const name = capitalize(data.name);
+      const sprite = data.sprites?.front_default || '';
+      const typeBadges = data.types
+        .map(item => `<span class="type-badge type-${item.type.name.toLowerCase()}">${capitalize(item.type.name)}</span>`)
+        .join('');
+      const hp = data.stats.find(stat => stat.stat.name === 'hp')?.base_stat ?? '-';
+      const attack = data.stats.find(stat => stat.stat.name === 'attack')?.base_stat ?? '-';
+      const defense = data.stats.find(stat => stat.stat.name === 'defense')?.base_stat ?? '-';
+      const height = data.height ? `${(data.height / 10).toFixed(1)} m` : '-';
+      const weight = data.weight ? `${(data.weight / 10).toFixed(1)} kg` : '-';
+
+      results.className = 'results';
+      results.innerHTML = `
+        <article class="result-card fade-in pokemon-card" data-name="${name}">
+          <div class="card-row">
+            <div class="card-title-wrap">
+              <div>
+                <h2>${name}</h2>
+                <div>${typeBadges}</div>
+              </div>
+              <button type="button" class="favorite-btn" data-name="${name}" aria-label="${isFavorite(name) ? `Remove ${name} from favorites` : `Add ${name} to favorites`}">
+                ${isFavorite(name) ? '★' : '☆'}
+              </button>
+            </div>
+            ${sprite ? `<img src="${sprite}" alt="${name} sprite" width="120" height="120" class="pokemon-sprite" />` : ''}
+          </div>
+          <div class="stat-list">
+            <p>HP: <strong>${hp}</strong></p>
+            <p>Attack: <strong>${attack}</strong></p>
+            <p>Defense: <strong>${defense}</strong></p>
+            <p>Height: <strong>${height}</strong></p>
+            <p>Weight: <strong>${weight}</strong></p>
+          </div>
+        </article>
+      `;
+    }
+
+    function shakeInput() {
+      input.classList.add('shake');
+      input.focus();
+    }
+
+    input.addEventListener('animationend', () => {
+      input.classList.remove('shake');
+    });
+
+    function getRandomPokemonId() {
+      return Math.floor(Math.random() * 1010) + 1;
+    }
+
+    async function fetchPokemon(name) {
+      const query = String(name).trim();
+      if (!query) {
+        showMessage('Please type a Pokémon name before searching.', true);
+        shakeInput();
+        return;
+      }
+
+      const normalizedQuery = query.toLowerCase();
+      showLoading();
+      try {
+        const response = await fetch(`https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(normalizedQuery)}`);
+        if (!response.ok) {
+          throw new Error('Pokemon not found');
+        }
+        const data = await response.json();
+        renderPokemon(data);
+        addToHistory(normalizedQuery);
+      } catch (error) {
+        showMessage(`Could not find "${capitalize(normalizedQuery)}". Try another Pokémon name.`, true);
+      }
+    }
+
+    function setActiveRoute(route) {
+      Object.keys(pages).forEach(key => {
+        pages[key].classList.toggle('active', key === route);
+      });
+      navLinks.forEach(link => {
+        link.classList.toggle('active', link.dataset.route === route);
+      });
+    }
+
+    function parseHash() {
+      const hash = location.hash.slice(1) || 'home';
+      if (hash.startsWith('pokemon/')) return hash;
+      if (['home', 'favorites', 'about'].includes(hash)) return hash;
+      return 'home';
+    }
+
+    function handleRoute() {
+      const route = parseHash();
+      if (route.startsWith('pokemon/')) {
+        const name = route.split('/')[1];
+        showDetailPage(name);
+        return;
+      }
+      if (route === 'home') {
+        setActiveRoute('home');
+      } else if (route === 'favorites') {
+        setActiveRoute('favorites');
+        renderFavorites();
+      } else if (route === 'about') {
+        setActiveRoute('about');
+      }
+    }
+
+    async function loadEvolutionChain(chainUrl) {
+      try {
+        const response = await fetch(chainUrl);
+        if (!response.ok) throw new Error('No evolution chain');
+        const data = await response.json();
+        const names = [];
+        let node = data.chain;
+        while (node) {
+          names.push(capitalize(node.species.name));
+          node = node.evolves_to[0];
+        }
+        return names.join(' → ');
+      } catch {
+        return 'Unavailable';
+      }
+    }
+
+    async function showDetailPage(name) {
+      setActiveRoute('detail');
+      detailContent.innerHTML = `
+        <div class="loading-state">
+          <div class="spinner" aria-hidden="true"></div>
+          <p>Loading details...</p>
+        </div>
+      `;
+      try {
+        const response = await fetch(`https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(name.toLowerCase())}`);
+        if (!response.ok) throw new Error('Not found');
+        const data = await response.json();
+        const species = await fetch(data.species.url).then(res => res.json());
+        const evolutionChain = await loadEvolutionChain(species.evolution_chain.url);
+        const types = data.types.map(item => capitalize(item.type.name)).join(', ');
+        const abilities = data.abilities.map(item => capitalize(item.ability.name)).join(', ');
+        const stats = data.stats.map(stat => `<li><strong>${capitalize(stat.stat.name)}:</strong> ${stat.base_stat}</li>`).join('');
+        const sprite = data.sprites.front_default || '';
+        detailContent.innerHTML = `
+          <div class="detail-card fade-in">
+            <div class="detail-header">
+              <div>
+                <h2>${capitalize(data.name)}</h2>
+                <p class="badge">${types}</p>
+              </div>
+              <img src="${sprite}" alt="${capitalize(data.name)} sprite" class="detail-sprite" />
+            </div>
+            <div class="detail-grid">
+              <div>
+                <h3>Stats</h3>
+                <ul>${stats}</ul>
+              </div>
+              <div>
+                <h3>Abilities</h3>
+                <p>${abilities}</p>
+              </div>
+            </div>
+            <div>
+              <h3>Evolution chain</h3>
+              <p>${evolutionChain}</p>
+            </div>
+          </div>
+        `;
+      } catch (error) {
+        detailContent.innerHTML = `
+          <div class="results empty">
+            <div><p>Could not load details for ${capitalize(name)}.</p></div>
+          </div>
+        `;
+      }
+    }
+
+    detailBack.addEventListener('click', () => {
+      location.hash = '#home';
+    });
+
+    results.addEventListener('click', event => {
+      const favoriteButton = event.target.closest('button.favorite-btn');
+      if (favoriteButton) {
+        const name = favoriteButton.dataset.name;
+        const image = results.querySelector('img')?.src || '';
+        const types = results.querySelector('.badge')?.textContent || '';
+        toggleFavorite({ name, image, types });
+        updateFavoriteButton(name);
+        return;
+      }
+      const card = event.target.closest('.pokemon-card');
+      if (card && card.dataset.name) {
+        location.hash = `#pokemon/${card.dataset.name.toLowerCase()}`;
+      }
+    });
+
+    historyChips.addEventListener('click', event => {
+      const chip = event.target.closest('button.chip');
+      if (!chip) return;
+      fetchPokemon(chip.dataset.name);
+    });
+
+    favoritesGrid.addEventListener('click', event => {
+      const removeButton = event.target.closest('button.remove-favorite');
+      if (removeButton) {
+        const name = removeButton.dataset.name;
+        favorites = favorites.filter(item => item.name.toLowerCase() !== name.toLowerCase());
+        saveFavorites();
+        renderFavorites();
+        return;
+      }
+      const card = event.target.closest('.favorite-grid-card');
+      if (card && card.dataset.name) {
+        location.hash = `#pokemon/${card.dataset.name.toLowerCase()}`;
+      }
+    });
+
+    navLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        const route = link.dataset.route;
+        location.hash = `#${route}`;
+      });
+    });
+
+    searchBtn.addEventListener('click', () => fetchPokemon(input.value));
+    randomBtn.addEventListener('click', () => fetchPokemon(getRandomPokemonId()));
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        fetchPokemon(input.value);
+      }
+    });
+
+    window.addEventListener('hashchange', handleRoute);
+    renderHistory();
+    renderFavorites();
+    handleRoute();
+  </script>
+</body>
+</html>
